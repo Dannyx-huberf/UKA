@@ -1,102 +1,89 @@
-import { useState, useEffect } from 'react';
+import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Menu, X } from "lucide-react";
+import { NavLink, Link } from "react-router-dom";
 
-const navLinks = [
-  { label: 'Home', href: '#home' },
-  { label: 'Services', href: '#services' },
-  { label: 'About', href: '#about' },
-  { label: 'Contact', href: '#contact' },
+const links = [
+  ["Home", "/"],
+  ["About", "/about"],
+  ["Services", "/services"],
+  ["Why Appoint UKA", "/why-uka"],
+  ["Coverage", "/coverage"],
+  ["Gallery", "/gallery"],
+  ["Contact", "/contact"],
 ];
 
 export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
-
-  useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 50);
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  const [open, setOpen] = useState(false);
+  const close = () => setOpen(false);
+  const activeClass = ({ isActive }) => isActive ? "active" : "";
 
   return (
-    <nav
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-        scrolled
-          ? 'bg-uka-navy/95 backdrop-blur-md shadow-lg py-3'
-          : 'bg-transparent py-5'
-      }`}
-    >
-      <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
-        {/* Logo */}
-        <a href="#home" className="flex items-center gap-3 group">
-          <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-uka-sky to-uka-gold flex items-center justify-center font-bold text-white text-lg shadow-lg group-hover:scale-105 transition-transform">
-            UKA
-          </div>
-          <div className="hidden sm:block">
-            <p className="text-white font-bold text-sm leading-tight">UKA ENERGY</p>
-            <p className="text-uka-gold text-[10px] tracking-widest uppercase">Global Resources Ltd</p>
-          </div>
-        </a>
+    <header className="site-header">
+      <nav className="nav-shell">
+        <Link to="/" className="brand" aria-label="UKA Energy home" onClick={close}>
+          <span className="brand-symbol">
+            <img src="/images/uka-logo.png" alt="UKA Energy Logo" />
+          </span>
+          <span>
+            <b>UKA ENERGY</b>
+            <small>GLOBAL RESOURCES LTD.</small>
+          </span>
+        </Link>
 
-        {/* Desktop Links */}
-        <div className="hidden md:flex items-center gap-8">
-          {navLinks.map((link) => (
-            <a
-              key={link.label}
-              href={link.href}
-              className="text-white/80 hover:text-uka-gold text-sm font-medium transition-colors relative group"
+        <div className="desktop-nav">
+          {links.map(([label, to]) => (
+            <NavLink
+              end={to === "/"}
+              className={activeClass}
+              key={label}
+              to={to}
             >
-              {link.label}
-              <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-uka-gold transition-all duration-300 group-hover:w-full" />
-            </a>
+              {label}
+            </NavLink>
           ))}
-          <a
-            href="#contact"
-            className="bg-uka-gold hover:bg-uka-gold/90 text-uka-navy px-5 py-2.5 rounded-full text-sm font-semibold transition-all hover:shadow-lg hover:shadow-uka-gold/30"
-          >
-            Get in Touch
-          </a>
+          <NavLink className="nav-cta" to="/contact">
+            Request a Survey
+          </NavLink>
         </div>
 
-        {/* Mobile Toggle */}
         <button
-          onClick={() => setMobileOpen(!mobileOpen)}
-          className="md:hidden text-white p-2"
-          aria-label="Toggle menu"
+          className="mobile-toggle"
+          onClick={() => setOpen(!open)}
+          aria-label={open ? "Close menu" : "Open menu"}
         >
-          <div className="w-6 flex flex-col gap-1.5">
-            <span className={`h-0.5 bg-white rounded transition-all ${mobileOpen ? 'rotate-45 translate-y-2' : ''}`} />
-            <span className={`h-0.5 bg-white rounded transition-all ${mobileOpen ? 'opacity-0' : ''}`} />
-            <span className={`h-0.5 bg-white rounded transition-all ${mobileOpen ? '-rotate-45 -translate-y-2' : ''}`} />
-          </div>
+          {open ? <X /> : <Menu />}
         </button>
-      </div>
+      </nav>
 
-      {/* Mobile Menu */}
-      <div
-        className={`md:hidden overflow-hidden transition-all duration-500 ${
-          mobileOpen ? 'max-h-96 bg-uka-navy/98 backdrop-blur-md' : 'max-h-0'
-        }`}
-      >
-        <div className="px-6 py-6 flex flex-col gap-4">
-          {navLinks.map((link) => (
-            <a
-              key={link.label}
-              href={link.href}
-              onClick={() => setMobileOpen(false)}
-              className="text-white/80 hover:text-uka-gold text-base font-medium transition-colors"
-            >
-              {link.label}
-            </a>
-          ))}
-          <a
-            href="#contact"
-            onClick={() => setMobileOpen(false)}
-            className="bg-uka-gold text-uka-navy px-5 py-3 rounded-full text-sm font-semibold text-center"
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            className="mobile-menu"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
           >
-            Get in Touch
-          </a>
-        </div>
-      </div>
-    </nav>
+            {links.map(([label, to]) => (
+              <NavLink
+                end={to === "/"}
+                key={label}
+                to={to}
+                onClick={close}
+              >
+                {label}
+              </NavLink>
+            ))}
+            <NavLink
+              className="mobile-menu-cta"
+              to="/contact"
+              onClick={close}
+            >
+              Request a Survey
+            </NavLink>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </header>
   );
 }
