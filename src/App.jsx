@@ -40,21 +40,24 @@ function Site() {
   return <>
     <AnimatePresence>{loading && <Loader />}</AnimatePresence>
     <Navbar />
-    <AnimatePresence mode="wait">
-      <motion.main key={location.pathname} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: reduce ? 0 : .28 }}>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/about" element={<AboutPage />} />
-          <Route path="/services" element={<ServicesPage />} />
-          <Route path="/services/:serviceId" element={<ServiceDetailsPage />} />
-          <Route path="/why-uka" element={<WhyChooseUsPage />} />
-          <Route path="/coverage" element={<CoveragePage />} />
-          <Route path="/gallery" element={<GalleryPage />} />
-          <Route path="/contact" element={<ContactPage />} />
-          <Route path="*" element={<Home />} />
-        </Routes>
-      </motion.main>
-    </AnimatePresence>
+    <motion.main
+  key={location.pathname}
+  initial={{ opacity: 0, y: 8 }}
+  animate={{ opacity: 1, y: 0 }}
+  transition={{ duration: reduce ? 0 : 0.25 }}
+>
+  <Routes>
+    <Route path="/" element={<Home />} />
+    <Route path="/about" element={<AboutPage />} />
+    <Route path="/services" element={<ServicesPage />} />
+    <Route path="/services/:serviceId" element={<ServiceDetailsPage />} />
+    <Route path="/why-uka" element={<WhyChooseUsPage />} />
+    <Route path="/coverage" element={<CoveragePage />} />
+    <Route path="/gallery" element={<GalleryPage />} />
+    <Route path="/contact" element={<ContactPage />} />
+    <Route path="*" element={<Home />} />
+  </Routes>
+</motion.main>
     <Footer />
     <WhatsAppFloat />
     <AnimatePresence>{showTop && <motion.button className="back-top" aria-label="Back to top" onClick={() => window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" })} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 12 }}><ArrowUp size={18} /></motion.button>}</AnimatePresence>
